@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Manchester United 2-0 Nottingham Forest — Escape the Drop Zone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg-void: #050608;
+      --bg-panel: rgba(12, 15, 22, 0.92);
+      --bg-panel-solid: #0C0F16;
+      --bg-elevated: #141923;
+      --line-subtle: rgba(255, 255, 255, 0.11);
+      --mu-red: #DA291C;
+      --mu-red-bright: #FF3B2E;
+      --mu-red-dark: #7F120A;
+      --mu-gold: #FBE122;
+      --mu-gold-soft: rgba(251, 225, 34, 0.22);
+      --safe-green: #22C55E;
+      --drop-red: #EF4444;
+      --text-white: #FFFFFF;
+      --text-muted: #9BA3B4;
+      --pitch-dark: #0A2517;
+      --pitch-light: #0F311F;
+      --chalk: rgba(255, 255, 255, 0.85);
+      --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-white);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #260A09 0%, #0A0C12 52%, #050608 100%);
+    }
+
+    /* Ambient Broadcast Backdrop */
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .dot-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      opacity: 0.7;
+    }
+
+    .floodlight-left {
+      position: absolute;
+      left: -260px;
+      top: -180px;
+      width: 820px;
+      height: 1120px;
+      background: radial-gradient(ellipse at 35% 20%, rgba(218, 41, 28, 0.34) 0%, rgba(218, 41, 28, 0.08) 45%, transparent 72%);
+    }
+
+    .floodlight-right {
+      position: absolute;
+      right: -260px;
+      top: -140px;
+      width: 820px;
+      height: 1080px;
+      background: radial-gradient(ellipse at 65% 20%, rgba(251, 225, 34, 0.16) 0%, rgba(218, 41, 28, 0.12) 42%, transparent 72%);
+    }
+
+    .beam-wrap {
+      position: absolute;
+      left: -180px;
+      top: -120px;
+      width: 1440px;
+      height: 980px;
+      opacity: 0.24;
+    }
+
+    .beam-1 {
+      position: absolute;
+      left: 110px;
+      top: 0;
+      width: 340px;
+      height: 1150px;
+      background: linear-gradient(180deg, rgba(251, 225, 34, 0.32) 0%, rgba(218, 41, 28, 0.14) 38%, transparent 82%);
+      clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
+    }
+
+    .beam-2 {
+      position: absolute;
+      right: 110px;
+      top: 0;
+      width: 360px;
+      height: 1150px;
+      background: linear-gradient(180deg, rgba(218, 41, 28, 0.45) 0%, rgba(218, 41, 28, 0.08) 45%, transparent 84%);
+      clip-path: polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%);
+    }
+
+    .bottom-vignette {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 460px;
+      background: linear-gradient(180deg, transparent 0%, rgba(5, 6, 8, 0.85) 68%, #050608 100%);
+    }
+
+    /* HyperFrames Clips */
+    .clip {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      pointer-events: none;
+    }
+
+    .scene-inner {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      padding: 168px 72px 176px 72px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Persistent Broadcast Chrome */
+    #chrome-layer {
+      z-index: 40;
+    }
+
+    .top-bar {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      top: 96px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: rgba(14, 17, 25, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #F3F4F6;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mu-red);
+      box-shadow: 0 0 14px rgba(218, 41, 28, 0.95);
+    }
+
+    .top-pill-gold {
+      border-color: rgba(251, 225, 34, 0.4);
+      color: var(--mu-gold);
+    }
+
+    .progress-wrap {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 112px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.48);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mu-red) 0%, var(--mu-red-bright) 58%, var(--mu-gold) 100%);
+      transform-origin: left center;
+    }
+
+    /* Scene Transition Wipe */
+    #wipe-layer {
+      z-index: 60;
+      overflow: hidden;
+    }
+
+    .wipe-band {
+      position: absolute;
+      top: -160px;
+      bottom: -160px;
+      left: -320px;
+      width: 1720px;
+      opacity: 0;
+    }
+
+    .wipe-red {
+      background: linear-gradient(108deg, transparent 0%, transparent 18%, var(--mu-red) 20%, var(--mu-red) 78%, transparent 80%);
+      z-index: 2;
+    }
+
+    .wipe-gold {
+      background: linear-gradient(108deg, transparent 0%, transparent 14%, var(--mu-gold) 15.5%, var(--mu-gold) 21%, transparent 22.5%);
+      z-index: 3;
+    }
+
+    /* Club Shield Badges */
+    .crest {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 18px;
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .crest-lg {
+      width: 112px;
+      height: 112px;
+      font-size: 40px;
+    }
+
+    .crest-sm {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      font-size: 23px;
+      border-width: 2px;
+    }
+
+    .crest-mun {
+      background: linear-gradient(145deg, #E52D20 0%, #8F1009 100%);
+      border-color: var(--mu-gold);
+      color: var(--mu-gold);
+      box-shadow: 0 0 36px rgba(218, 41, 28, 0.55);
+    }
+
+    .crest-nfo {
+      background: linear-gradient(145deg, #F8FAFC 0%, #CBD5E1 100%);
+      border-color: #E53233;
+      color: #B91C1C;
+    }
+
+    .crest-ful {
+      background: linear-gradient(145deg, #FFFFFF 0%, #E2E8F0 100%);
+      border-color: #111827;
+      color: #111827;
+    }
+
+    .crest-cry {
+      background: linear-gradient(135deg, #1D4ED8 0%, #1D4ED8 48%, #DC2626 52%, #DC2626 100%);
+      border-color: #93C5FD;
+      color: #FFFFFF;
+    }
+
+    .crest-ips {
+      background: linear-gradient(145deg, #1E40AF 0%, #172554 100%);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+    }
+
+    /* ==================== SCENE 1: HOOK ==================== */
+    #scene-hook {
+      z-index: 10;
+    }
+
+    #scene-hook .scene-inner {
+      justify-content: center;
+      align-items: center;
+      gap: 44px;
+    }
+
+    .hook-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 30px;
+      border-radius: 999px;
+      background: rgba(218, 41, 28, 0.22);
+      border: 2px solid rgba(218, 41, 28, 0.72);
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--mu-gold);
+      text-transform: uppercase;
+      box-shadow: 0 0 28px rgba(218, 41, 28, 0.32);
+    }
+
+    .hook-title-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .hook-line {
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+    }
+
+    .hook-line-1 {
+      font-size: 162px;
+      color: var(--text-white);
+      text-shadow: 0 10px 44px rgba(0, 0, 0, 0.7);
+    }
+
+    .hook-line-2 {
+      font-size: 122px;
+      color: var(--mu-gold);
+      text-shadow: 0 0 36px rgba(251, 225, 34, 0.42), 0 8px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .hook-drop-badge {
+      margin-top: 10px;
+      padding: 10px 38px 14px 38px;
+      border-radius: 16px;
+      background: linear-gradient(95deg, #B5180E 0%, var(--mu-red) 52%, #E83B2E 100%);
+      border: 2px solid rgba(251, 225, 34, 0.75);
+      box-shadow: 0 0 60px rgba(218, 41, 28, 0.65), 0 18px 46px rgba(0, 0, 0, 0.65);
+    }
+
+    .hook-line-3 {
+      font-size: 148px;
+      color: #FFFFFF;
+      letter-spacing: 0.025em;
+    }
+
+    .hero-board {
+      width: 100%;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(20, 25, 36, 0.96) 0%, rgba(10, 13, 19, 0.96) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-board-accent {
+      width: 100%;
+      height: 8px;
+      background: linear-gradient(90deg, var(--mu-red) 0%, var(--mu-gold) 50%, var(--mu-red) 100%);
+    }
+
+    .hero-board-top {
+      padding: 20px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .ft-tag {
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: rgba(251, 225, 34, 0.15);
+      border: 1px solid rgba(251, 225, 34, 0.5);
+      color: var(--mu-gold);
+    }
+
+    .hero-board-main {
+      padding: 36px 36px 30px 36px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero-team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-team-name {
+      font-family: var(--font-display);
+      font-size: 38px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      text-align: center;
+      line-height: 1.0;
+    }
+
+    .hero-score-center {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .digit-slot {
+      position: relative;
+      width: 120px;
+      height: 158px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #1E2432 0%, #0C0F16 49%, #080A0F 51%, #181D28 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .digit-slot-mun {
+      border-color: rgba(251, 225, 34, 0.45);
+      box-shadow: 0 0 36px rgba(218, 41, 28, 0.35), 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .digit-divider {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 6;
+    }
+
+    .digit-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 124px;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .digit-num-gold {
+      color: var(--mu-gold);
+      text-shadow: 0 0 28px rgba(251, 225, 34, 0.48);
+    }
+
+    .digit-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(251, 225, 34, 0.75) 0%, rgba(218, 41, 28, 0.35) 55%, transparent 100%);
+      opacity: 0;
+      z-index: 5;
+    }
+
+    .score-sep {
+      font-family: var(--font-display);
+      font-size: 86px;
+      color: rgba(255, 255, 255, 0.4);
+      line-height: 1;
+    }
+
+    .hero-board-scorers {
+      position: relative;
+      height: 54px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(218, 41, 28, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .scorer-line {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+    }
+
+    .scorer-min {
+      color: var(--mu-gold);
+    }
+
+    .hook-tease-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .tease-pill {
+      flex: 1;
+      height: 92px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 18, 27, 0.9);
+    }
+
+    .tease-pill-red {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(127, 18, 10, 0.3);
+    }
+
+    .tease-pill-gold {
+      border-color: rgba(251, 225, 34, 0.72);
+      background: linear-gradient(135deg, rgba(218, 41, 28, 0.35) 0%, rgba(251, 225, 34, 0.16) 100%);
+      box-shadow: 0 0 32px rgba(251, 225, 34, 0.18);
+    }
+
+    .tease-kicker {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .tease-val {
+      font-family: var(--font-display);
+      font-size: 40px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .tease-arrow {
+      font-family: var(--font-display);
+      font-size: 52px;
+      color: var(--mu-gold);
+      flex-shrink: 0;
+    }
+
+    .clean-sheet-ribbon {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 2px solid rgba(34, 197, 94, 0.55);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #86EFAC;
+    }
+
+    /* ==================== SCENES 2 & 3: TACTICAL PITCH ==================== */
+    #scene-goal1 {
+      z-index: 12;
+    }
+
+    #scene-goal2 {
+      z-index: 14;
+    }
+
+    .goal-scene-inner {
+      justify-content: flex-start;
+      gap: 20px;
+    }
+
+    .goal-header {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 150px;
+    }
+
+    .goal-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .goal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      width: fit-content;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: var(--mu-red);
+      border: 1.5px solid var(--mu-gold);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #FFFFFF;
+      box-shadow: 0 0 24px rgba(218, 41, 28, 0.55);
+    }
+
+    .goal-title {
+      font-family: var(--font-display);
+      font-size: 92px;
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .goal-subtitle {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--mu-gold);
+      text-transform: uppercase;
+    }
+
+    .mini-bug {
+      display: flex;
+      align-items: center;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(12, 15, 22, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+      margin-bottom: 8px;
+    }
+
+    .mini-team {
+      padding: 14px 18px;
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: 0.06em;
+    }
+
+    .mini-team-mun {
+      background: var(--mu-red);
+      color: #FFFFFF;
+    }
+
+    .mini-team-nfo {
+      background: #E2E8F0;
+      color: #991B1B;
+    }
+
+    .mini-score {
+      position: relative;
+      width: 112px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--mu-gold);
+      background: #090C12;
+      overflow: hidden;
+    }
+
+    .mini-score-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Phase Step Bar */
+    .phase-bar {
+      position: relative;
+      width: 100%;
+      height: 56px;
+      border-radius: 14px;
+      background: rgba(15, 19, 29, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .phase-step {
+      position: absolute;
+      inset: 0;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #F9FAFB;
+    }
+
+    .phase-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--mu-gold);
+      color: #0B0D12;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Pitch Card */
+    .pitch-card {
+      width: 100%;
+      border-radius: 26px;
+      background: #071910;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pitch-svg-wrap {
+      width: 100%;
+      height: 866px;
+      position: relative;
+      overflow: hidden;
+      background: #081E12;
+    }
+
+    .pitch-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pitch-legend {
+      height: 50px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 12, 18, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #CBD5E1;
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+    }
+
+    /* Goal Banner Card */
+    .goal-banner {
+      width: 100%;
+      border-radius: 24px;
+      background: linear-gradient(108deg, #7B0F08 0%, #DA291C 55%, #991B1B 100%);
+      border: 2.5px solid var(--mu-gold);
+      box-shadow: 0 0 54px rgba(218, 41, 28, 0.55), 0 20px 44px rgba(0, 0, 0, 0.65);
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .goal-banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .goal-banner-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .goal-banner-kicker {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--mu-gold);
+      text-transform: uppercase;
+    }
+
+    .goal-banner-name {
+      font-family: var(--font-display);
+      font-size: 62px;
+      line-height: 0.94;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      text-transform: uppercase;
+    }
+
+    .goal-banner-score {
+      padding: 12px 28px;
+      border-radius: 16px;
+      background: #0A0C12;
+      border: 2px solid var(--mu-gold);
+      font-family: var(--font-display);
+      font-size: 68px;
+      line-height: 0.95;
+      color: var(--mu-gold);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .goal-banner-note {
+      font-size: 23px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.28;
+    }
+
+    .goal-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      width: fit-content;
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: var(--mu-gold);
+      color: #090B10;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ==================== SCENE 4: TABLE CLIMB & SUMMARY ==================== */
+    #scene-table {
+      z-index: 16;
+    }
+
+    #scene-table .scene-inner {
+      justify-content: flex-start;
+      gap: 24px;
+    }
+
+    .table-header-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .table-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--mu-gold);
+      text-transform: uppercase;
+    }
+
+    .table-headline {
+      font-family: var(--font-display);
+      font-size: 106px;
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .table-headline-accent {
+      color: var(--mu-red-bright);
+      text-shadow: 0 0 34px rgba(218, 41, 28, 0.55);
+    }
+
+    .table-card {
+      width: 100%;
+      border-radius: 26px;
+      background: rgba(12, 16, 24, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      padding: 20px 24px 26px 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .table-cols {
+      display: grid;
+      grid-template-columns: 82px 1fr 118px 146px;
+      align-items: center;
+      padding: 0 20px 8px 20px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .table-cols span:nth-child(3),
+    .table-cols span:nth-child(4) {
+      text-align: center;
+    }
+
+    .table-stage {
+      position: relative;
+      width: 100%;
+      height: 476px;
+    }
+
+    /* Fixed Red Dashed Relegation Line between slot 0 (17th) and slot 1 (18th) */
+    .relegation-line {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      top: 119px;
+      height: 4px;
+      border-top: 4px dashed var(--drop-red);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .relegation-tag {
+      margin-top: -4px;
+      margin-right: 12px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: #7F1D1D;
+      border: 1.5px solid var(--drop-red);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #FECACA;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+    }
+
+    .relegation-glow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 122px;
+      bottom: 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.03) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Table Rows (no CSS transform — animated strictly via GSAP y) */
+    .tbl-row {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 100px;
+      padding: 0 20px;
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: 82px 1fr 118px 146px;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(26, 32, 44, 0.96) 0%, rgba(19, 24, 34, 0.96) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .tbl-row-mun {
+      background: linear-gradient(95deg, #5C0F0A 0%, #8C1911 45%, #3B0C0B 100%);
+      border: 2.5px solid rgba(251, 225, 34, 0.55);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+    }
+
+    .tbl-row-mun-glow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(251, 225, 34, 0.25) 0%, rgba(34, 197, 94, 0.24) 55%, rgba(251, 225, 34, 0.12) 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pos-cell {
+      position: relative;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pos-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 48px;
+      line-height: 1;
+      color: #E5E7EB;
+    }
+
+    .pos-num-drop {
+      color: #FCA5A5;
+    }
+
+    .pos-num-safe {
+      color: var(--mu-gold);
+    }
+
+    .club-cell {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .club-name {
+      font-family: var(--font-ui);
+      font-size: 31px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .club-name-mun {
+      color: #FFFFFF;
+      font-size: 31px;
+    }
+
+    .pts-cell {
+      position: relative;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pts-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 40px;
+      font-weight: 800;
+      color: #F3F4F6;
+    }
+
+    .pts-val-gold {
+      color: var(--mu-gold);
+    }
+
+    .status-cell {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zone-pill {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .zone-safe {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1.5px solid var(--safe-green);
+      color: #86EFAC;
+    }
+
+    .zone-drop {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      color: #FCA5A5;
+    }
+
+    .zone-up {
+      background: var(--mu-gold);
+      border: 1.5px solid #FFFFFF;
+      color: #0B0D12;
+      box-shadow: 0 0 22px rgba(251, 225, 34, 0.55);
+    }
+
+    /* Delta Strip */
+    .delta-strip {
+      width: 100%;
+      min-height: 60px;
+      border-radius: 16px;
+      background: rgba(251, 225, 34, 0.12);
+      border: 2px solid rgba(251, 225, 34, 0.52);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      text-align: center;
+    }
+
+    .delta-badge {
+      padding: 5px 14px;
+      border-radius: 8px;
+      background: var(--mu-gold);
+      color: #080A0F;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Full-Time Summary Card */
+    .ft-summary {
+      width: 100%;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(22, 26, 36, 0.98) 0%, rgba(11, 14, 20, 0.98) 100%);
+      border: 2.5px solid rgba(251, 225, 34, 0.58);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72), 0 0 42px rgba(218, 41, 28, 0.28);
+      overflow: hidden;
+    }
+
+    .ft-summary-stripe {
+      width: 100%;
+      height: 8px;
+      background: linear-gradient(90deg, var(--mu-red) 0%, var(--mu-gold) 50%, var(--mu-red) 100%);
+    }
+
+    .ft-summary-body {
+      padding: 26px 32px 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ft-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .ft-scoreline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: rgba(6, 8, 12, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .ft-team {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .ft-team-right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .ft-team-label {
+      font-family: var(--font-display);
+      font-size: 38px;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .ft-digits {
+      font-family: var(--font-display);
+      font-size: 76px;
+      line-height: 1;
+      color: var(--mu-gold);
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 26px rgba(251, 225, 34, 0.4);
+    }
+
+    .ft-goals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .ft-goal-item {
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(218, 41, 28, 0.14);
+      border: 1.5px solid rgba(218, 41, 28, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ft-goal-min {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--mu-gold);
+      letter-spacing: 0.08em;
+    }
+
+    .ft-goal-name {
+      font-family: var(--font-display);
+      font-size: 36px;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .ft-goal-detail {
+      font-size: 17px;
+      font-weight: 600;
+      color: #D1D5DB;
+    }
+
+    .ft-bottom-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ft-pill-cs {
+      flex: 1.3;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 2px solid rgba(34, 197, 94, 0.62);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: #86EFAC;
+      text-align: center;
+    }
+
+    .ft-pill-pos {
+      flex: 1;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: var(--mu-gold);
+      color: #080A0F;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      text-align: center;
+    }
+
+    /* SVG Marker Typography */
+    .p-code {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .p-tag-text {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .impact-label {
+      font-family: var(--font-display);
+      font-size: 30px;
+      letter-spacing: 0.06em;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" data-composition-id="main" data-width="1080" data-height="1920" data-start="0" data-duration="15" data-fps="30">
+
+    <!-- Ambient Stadium Floodlights & Texture -->
+    <div class="ambient-layer" data-layout-allow-overflow>
+      <div class="dot-grid"></div>
+      <div class="floodlight-left"></div>
+      <div class="floodlight-right"></div>
+      <div class="beam-wrap" id="ambient-beams">
+        <div class="beam-1"></div>
+        <div class="beam-2"></div>
+      </div>
+      <div class="bottom-vignette"></div>
+    </div>
+
+    <!-- Persistent Broadcast Chrome -->
+    <div id="chrome-layer" class="clip" data-start="0" data-duration="15" data-track-index="2" data-track-kind="graphics" data-layout-allow-overlap>
+      <div class="top-bar">
+        <div class="top-pill">
+          <span class="live-dot" id="live-dot"></span>
+          <span data-var-text="league_label">PREMIER LEAGUE &bull; MW 17</span>
+        </div>
+        <div class="top-pill top-pill-gold">
+          <span data-var-text="venue_label">OLD TRAFFORD</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-labels">
+          <span id="pl-hook">00s HOOK</span>
+          <span id="pl-g1">03s 1-0</span>
+          <span id="pl-g2">07s 2-0</span>
+          <span id="pl-tbl">11s TABLE</span>
+          <span id="pl-ft">15s FT</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SCENE 1: HOOK (0.0s - 3.2s) ==================== -->
+    <section id="scene-hook" class="clip" data-start="0" data-duration="3.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+      <div class="scene-inner" id="hook-inner">
+        <div class="hook-eyebrow" id="hook-eyebrow">
+          <span>FULL TIME</span>
+          <span>&bull;</span>
+          <span>OLD TRAFFORD</span>
+        </div>
+
+        <div class="hook-title-stack">
+          <div class="hook-line hook-line-1" id="hook-l1" data-var-text="hook_line_1">UNITED</div>
+          <div class="hook-line hook-line-2" id="hook-l2" data-var-text="hook_line_2">ESCAPE THE</div>
+          <div class="hook-drop-badge" id="hook-l3-wrap">
+            <div class="hook-line hook-line-3" data-var-text="hook_line_3">DROP ZONE</div>
+          </div>
+        </div>
+
+        <div class="hero-board" id="hero-board">
+          <div class="hero-board-accent"></div>
+          <div class="hero-board-top">
+            <span>PREMIER LEAGUE &bull; MW 17</span>
+            <span class="ft-tag">FULL TIME</span>
+          </div>
+          <div class="hero-board-main">
+            <div class="hero-team">
+              <div class="crest crest-lg crest-mun">MU</div>
+              <div class="hero-team-name">Man Utd</div>
+            </div>
+
+            <div class="hero-score-center">
+              <div class="digit-slot digit-slot-mun" id="hero-mun-slot">
+                <div class="digit-flash" id="hero-mun-flash"></div>
+                <div class="digit-num" id="hero-d0">0</div>
+                <div class="digit-num digit-num-gold" id="hero-d1">1</div>
+                <div class="digit-num digit-num-gold" id="hero-d2">2</div>
+                <div class="digit-divider"></div>
+              </div>
+              <div class="score-sep">&ndash;</div>
+              <div class="digit-slot">
+                <div class="digit-num">0</div>
+                <div class="digit-divider"></div>
+              </div>
+            </div>
+
+            <div class="hero-team">
+              <div class="crest crest-lg crest-nfo">NF</div>
+              <div class="hero-team-name">N. Forest</div>
+            </div>
+          </div>
+
+          <div class="hero-board-scorers">
+            <div class="scorer-line" id="hs-line-0">
+              <span class="scorer-min">MW 17</span>
+              <span>KICK-OFF &bull; OLD TRAFFORD</span>
+            </div>
+            <div class="scorer-line" id="hs-line-1">
+              <span class="scorer-min">47&rsquo;</span>
+              <span>TIELEMANS</span>
+            </div>
+            <div class="scorer-line" id="hs-line-2">
+              <span class="scorer-min">47&rsquo;</span>
+              <span>TIELEMANS</span>
+              <span>&bull;</span>
+              <span class="scorer-min">51&rsquo;</span>
+              <span>RASHFORD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hook-tease-row" id="hook-tease">
+          <div class="tease-pill tease-pill-red">
+            <span class="tease-kicker">BEFORE MW 17</span>
+            <span class="tease-val">20TH &bull; 11 PTS</span>
+          </div>
+          <div class="tease-arrow">&rarr;</div>
+          <div class="tease-pill tease-pill-gold">
+            <span class="tease-kicker">FULL TIME</span>
+            <span class="tease-val" style="color: #FBE122;">17TH &bull; 14 PTS</span>
+          </div>
+        </div>
+
+        <div class="clean-sheet-ribbon" id="hook-cs">
+          <span>&#9733;</span>
+          <span>FIRST CLEAN SHEET OF THE SEASON</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 2: GOAL 1 (3.2s - 7.4s) ==================== -->
+    <section id="scene-goal1" class="clip" data-start="3.2" data-duration="4.2" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+      <div class="scene-inner goal-scene-inner" id="goal1-inner">
+        <div class="goal-header" id="g1-header">
+          <div class="goal-header-left">
+            <div class="goal-chip">
+              <span>GOAL 1</span>
+              <span>&bull;</span>
+              <span>47&rsquo;</span>
+            </div>
+            <div class="goal-title" data-var-text="goal1_scorer">TIELEMANS</div>
+            <div class="goal-subtitle">BLOCKED SHOT &rarr; TIGHT-ANGLE FINISH</div>
+          </div>
+          <div class="mini-bug">
+            <div class="mini-team mini-team-mun">MUN</div>
+            <div class="mini-score">
+              <span class="mini-score-state" id="g1-bug-0">0-0</span>
+              <span class="mini-score-state" id="g1-bug-1">1-0</span>
+            </div>
+            <div class="mini-team mini-team-nfo">NFO</div>
+          </div>
+        </div>
+
+        <div class="phase-bar">
+          <div class="phase-step" id="g1-ph-1">
+            <span class="phase-num">1</span>
+            <span>FERNANDES CORNER &rarr; MOUNT AT EDGE OF BOX</span>
+          </div>
+          <div class="phase-step" id="g1-ph-2">
+            <span class="phase-num">2</span>
+            <span>MOUNT SHOT BLOCKED &rarr; FALLS LOOSE</span>
+          </div>
+          <div class="phase-step" id="g1-ph-3">
+            <span class="phase-num">3</span>
+            <span>TIELEMANS SLAMS HOME FROM TIGHT ANGLE</span>
+          </div>
+        </div>
+
+        <div class="pitch-card" id="g1-pitch-card">
+          <div class="pitch-svg-wrap">
+            <svg class="pitch-svg" id="g1-svg" viewBox="0 0 900 840" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="g1-net-pat" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <path d="M 0 0 L 12 12 M 12 0 L 0 12" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                </pattern>
+                <linearGradient id="g1-goal-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(218,41,28,0.55)" />
+                  <stop offset="100%" stop-color="rgba(251,225,34,0)" />
+                </linearGradient>
+                <mask id="g1-pass1-mask">
+                  <path id="g1-pass1-draw" d="M 842 108 Q 690 295 468 368" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+                <mask id="g1-reb-mask">
+                  <path id="g1-reb-draw" d="M 452 252 L 584 160" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+                <mask id="g1-mount-run-mask">
+                  <path id="g1-mount-run-draw" d="M 526 420 L 468 368" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+                <mask id="g1-yt-run-mask">
+                  <path id="g1-yt-run-draw" d="M 654 226 L 592 162" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+              </defs>
+
+              <!-- Turf Stripes -->
+              <rect x="0" y="0" width="900" height="840" fill="#081C11" />
+              <g>
+                <rect x="60" y="110" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="177" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="244" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="311" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="378" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="445" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="512" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="579" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="646" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="713" width="780" height="67" fill="#0B2718" />
+              </g>
+
+              <!-- Subtle top box glow on goal -->
+              <rect id="g1-net-flash-rect" x="300" y="54" width="300" height="220" fill="url(#g1-goal-glow)" opacity="0" />
+
+              <!-- Pitch Chalk Markings -->
+              <g fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3.5">
+                <line x1="60" y1="110" x2="840" y2="110" />
+                <line x1="60" y1="110" x2="60" y2="780" />
+                <line x1="840" y1="110" x2="840" y2="780" />
+                <line x1="60" y1="780" x2="840" y2="780" />
+                <!-- 18-yard box -->
+                <rect x="200" y="110" width="500" height="258" />
+                <!-- 6-yard box -->
+                <rect x="328" y="110" width="244" height="76" />
+                <!-- Penalty Arc (r=118 centered at 450,278; intersections with y=368 at 373.7 & 526.3) -->
+                <path d="M 373.7 368 A 118 118 0 0 0 526.3 368" />
+                <!-- Corner arcs -->
+                <path d="M 60 138 A 28 28 0 0 0 88 110" />
+                <path d="M 812 110 A 28 28 0 0 0 840 138" />
+                <!-- Center circle top arc -->
+                <path d="M 345 780 A 105 105 0 0 1 555 780" />
+              </g>
+              <circle cx="450" cy="278" r="5" fill="rgba(255,255,255,0.88)" />
+
+              <!-- Top Corner Flags -->
+              <g>
+                <circle cx="60" cy="110" r="6" fill="#FBE122" />
+                <circle cx="840" cy="110" r="6" fill="#FBE122" />
+                <polygon points="840,110 864,96 840,86" fill="#DA291C" stroke="#FBE122" stroke-width="1.5" />
+                <polygon points="60,110 36,96 60,86" fill="#DA291C" stroke="#FBE122" stroke-width="1.5" />
+              </g>
+
+              <!-- Goal Net -->
+              <g id="g1-goal-net">
+                <rect x="398" y="54" width="104" height="56" fill="rgba(255,255,255,0.08)" />
+                <rect x="398" y="54" width="104" height="56" fill="url(#g1-net-pat)" />
+                <path d="M 398 110 L 398 54 L 502 54 L 502 110" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.5" />
+                <line x1="398" y1="110" x2="502" y2="110" stroke="#FFFFFF" stroke-width="6" />
+                <circle cx="398" cy="110" r="6.5" fill="#FFFFFF" />
+                <circle cx="502" cy="110" r="6.5" fill="#FFFFFF" />
+              </g>
+
+              <!-- Tactical Zone Callout (Tight Angle Cone) -->
+              <polygon id="g1-angle-cone" points="584,160 398,110 502,110" fill="rgba(251,225,34,0.16)" stroke="rgba(251,225,34,0.5)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0" />
+
+              <!-- Movement & Ball Trails -->
+              <path d="M 526 420 L 468 368" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3.5" stroke-dasharray="8 8" mask="url(#g1-mount-run-mask)" />
+              <path d="M 654 226 L 592 162" fill="none" stroke="rgba(251,225,34,0.8)" stroke-width="4" stroke-dasharray="8 7" mask="url(#g1-yt-run-mask)" />
+
+              <!-- Corner Arc Trail -->
+              <path d="M 842 108 Q 690 295 468 368" fill="none" stroke="#FBE122" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round" mask="url(#g1-pass1-mask)" />
+
+              <!-- Mount Shot Trail (blocked) -->
+              <path id="g1-shot1-line" d="M 468 368 L 452 252" fill="none" stroke="#FF5A4E" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+
+              <!-- Deflection Trail -->
+              <path d="M 452 252 L 584 160" fill="none" stroke="#FBE122" stroke-width="5.5" stroke-dasharray="10 8" stroke-linecap="round" mask="url(#g1-reb-mask)" />
+
+              <!-- Tielemans Goal Strike Trail -->
+              <path id="g1-shot2-glow" d="M 584 160 L 432 82" fill="none" stroke="rgba(251,225,34,0.45)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+              <path id="g1-shot2-line" d="M 584 160 L 432 82" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+
+              <!-- Forest Defenders & GK (neutral white/slate for crisp contrast) -->
+              <g id="g1-def-decoy1">
+                <circle cx="0" cy="0" r="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g1-def-decoy2">
+                <circle cx="0" cy="0" r="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g1-def-decoy3">
+                <circle cx="0" cy="0" r="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g1-def-block">
+                <circle cx="0" cy="0" r="22" fill="#F1F5F9" stroke="#0F172A" stroke-width="3.5" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g1-gk">
+                <circle cx="0" cy="0" r="21" fill="#06B6D4" stroke="#ECFEFF" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#083344">GK</text>
+              </g>
+
+              <!-- Decoy MUN Runners -->
+              <g id="g1-mun-decoy1" opacity="0.58">
+                <circle cx="0" cy="0" r="17" fill="#DA291C" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+              <g id="g1-mun-decoy2" opacity="0.58">
+                <circle cx="0" cy="0" r="17" fill="#DA291C" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+
+              <!-- Key MUN Players -->
+              <g id="g1-bruno">
+                <circle cx="0" cy="0" r="30" fill="none" stroke="#FBE122" stroke-width="3" opacity="0" id="g1-bruno-ring" />
+                <circle cx="0" cy="0" r="23" fill="#DA291C" stroke="#FBE122" stroke-width="3.5" />
+                <text x="0" y="0" class="p-code" fill="#FFFFFF">BF</text>
+                <rect x="-102" y="30" width="124" height="24" rx="6" fill="rgba(7,9,14,0.9)" stroke="rgba(251,225,34,0.65)" stroke-width="1.5" />
+                <text x="-40" y="42" class="p-tag-text" fill="#FBE122">FERNANDES</text>
+              </g>
+
+              <g id="g1-mount">
+                <circle cx="0" cy="0" r="32" fill="none" stroke="#FBE122" stroke-width="3.5" opacity="0" id="g1-mount-ring" />
+                <circle cx="0" cy="0" r="23" fill="#DA291C" stroke="#FFFFFF" stroke-width="3.5" />
+                <text x="0" y="0" class="p-code" fill="#FFFFFF">MM</text>
+                <rect x="-46" y="30" width="92" height="24" rx="6" fill="rgba(7,9,14,0.9)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" />
+                <text x="0" y="42" class="p-tag-text" fill="#FFFFFF">MOUNT</text>
+              </g>
+
+              <g id="g1-tielemans">
+                <circle cx="0" cy="0" r="36" fill="none" stroke="#FBE122" stroke-width="4" opacity="0" id="g1-yt-ring" />
+                <circle cx="0" cy="0" r="25" fill="#DA291C" stroke="#FBE122" stroke-width="4" />
+                <text x="0" y="0" class="p-code" fill="#FFFFFF">YT</text>
+                <rect x="-56" y="32" width="112" height="24" rx="6" fill="rgba(7,9,14,0.92)" stroke="#FBE122" stroke-width="1.8" />
+                <text x="0" y="44" class="p-tag-text" fill="#FBE122">TIELEMANS</text>
+              </g>
+
+              <!-- Block Impact Burst -->
+              <g id="g1-block-fx" opacity="0">
+                <circle id="g1-block-ring" cx="0" cy="0" r="18" fill="none" stroke="#FFFFFF" stroke-width="5" />
+                <rect x="-56" y="-48" width="112" height="28" rx="7" fill="#FFFFFF" />
+                <text x="0" y="-34" class="p-tag-text" fill="#0A0C12">BLOCKED!</text>
+              </g>
+
+              <!-- Goal Net Shockwave -->
+              <g id="g1-goal-fx" opacity="0">
+                <circle id="g1-goal-ring1" cx="0" cy="0" r="22" fill="none" stroke="#FBE122" stroke-width="7" />
+                <circle id="g1-goal-ring2" cx="0" cy="0" r="16" fill="none" stroke="#FF3B2E" stroke-width="5" />
+                <text x="0" y="-42" class="impact-label" fill="#FBE122">GOAL!</text>
+              </g>
+
+              <!-- Ball -->
+              <g id="g1-ball">
+                <circle cx="3" cy="6" r="11" fill="rgba(0,0,0,0.48)" />
+                <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#0A0C12" stroke-width="2.5" />
+                <circle cx="0" cy="0" r="4.5" fill="#FBE122" />
+              </g>
+            </svg>
+          </div>
+          <div class="pitch-legend">
+            <div class="legend-group">
+              <div class="legend-item"><span class="legend-dot" style="background:#DA291C; border:2px solid #FBE122;"></span><span>MAN UTD</span></div>
+              <div class="legend-item"><span class="legend-dot" style="background:#E2E8F0; border:2px solid #334155;"></span><span>N. FOREST</span></div>
+              <div class="legend-item"><span class="legend-dot" style="background:#06B6D4;"></span><span>GK</span></div>
+            </div>
+            <span>47&rsquo; RIGHT CORNER</span>
+          </div>
+        </div>
+
+        <div class="goal-banner" id="g1-banner">
+          <div class="goal-banner-row">
+            <div class="goal-banner-left">
+              <div class="goal-banner-kicker">GOAL! &bull; 47&rsquo; &bull; OLD TRAFFORD</div>
+              <div class="goal-banner-name">YOURI TIELEMANS</div>
+            </div>
+            <div class="goal-banner-score">1&ndash;0</div>
+          </div>
+          <div class="goal-banner-note">Fernandes corner finds Mount &mdash; blocked shot falls loose for Tielemans to slam home from a tight angle.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 3: GOAL 2 (7.4s - 11.4s) ==================== -->
+    <section id="scene-goal2" class="clip" data-start="7.4" data-duration="4.0" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+      <div class="scene-inner goal-scene-inner" id="goal2-inner">
+        <div class="goal-header" id="g2-header">
+          <div class="goal-header-left">
+            <div class="goal-chip">
+              <span>GOAL 2</span>
+              <span>&bull;</span>
+              <span>51&rsquo;</span>
+            </div>
+            <div class="goal-title" data-var-text="goal2_scorer">RASHFORD</div>
+            <div class="goal-subtitle">SHORT CORNER &rarr; NEAR-POST STRIKE</div>
+          </div>
+          <div class="mini-bug">
+            <div class="mini-team mini-team-mun">MUN</div>
+            <div class="mini-score">
+              <span class="mini-score-state" id="g2-bug-1">1-0</span>
+              <span class="mini-score-state" id="g2-bug-2">2-0</span>
+            </div>
+            <div class="mini-team mini-team-nfo">NFO</div>
+          </div>
+        </div>
+
+        <div class="phase-bar">
+          <div class="phase-step" id="g2-ph-1">
+            <span class="phase-num">1</span>
+            <span>SHORT CORNER: FERNANDES &rarr; LEFT BOX CORNER</span>
+          </div>
+          <div class="phase-step" id="g2-ph-2">
+            <span class="phase-num">2</span>
+            <span>RASHFORD CUTS INSIDE PAST DEFENDER</span>
+          </div>
+          <div class="phase-step" id="g2-ph-3">
+            <span class="phase-num">3</span>
+            <span>FIZZED OFF THE INSIDE OF THE NEAR POST</span>
+          </div>
+        </div>
+
+        <div class="pitch-card" id="g2-pitch-card">
+          <div class="pitch-svg-wrap">
+            <svg class="pitch-svg" id="g2-svg" viewBox="0 0 900 840" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="g2-net-pat" width="12" height="12" patternUnits="userSpaceOnUse">
+                  <path d="M 0 0 L 12 12 M 12 0 L 0 12" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                </pattern>
+                <linearGradient id="g2-goal-glow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(251,225,34,0.52)" />
+                  <stop offset="100%" stop-color="rgba(218,41,28,0)" />
+                </linearGradient>
+                <mask id="g2-pass1-mask">
+                  <path id="g2-pass1-draw" d="M 58 108 L 180 320" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+                <mask id="g2-cut-mask">
+                  <path id="g2-cut-draw" d="M 180 320 Q 254 316 332 276" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+                </mask>
+              </defs>
+
+              <!-- Turf Stripes -->
+              <rect x="0" y="0" width="900" height="840" fill="#081C11" />
+              <g>
+                <rect x="60" y="110" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="177" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="244" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="311" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="378" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="445" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="512" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="579" width="780" height="67" fill="#0B2718" />
+                <rect x="60" y="646" width="780" height="67" fill="#0F3320" />
+                <rect x="60" y="713" width="780" height="67" fill="#0B2718" />
+              </g>
+
+              <rect id="g2-net-flash-rect" x="300" y="54" width="300" height="220" fill="url(#g2-goal-glow)" opacity="0" />
+
+              <!-- Pitch Chalk Markings -->
+              <g fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="3.5">
+                <line x1="60" y1="110" x2="840" y2="110" />
+                <line x1="60" y1="110" x2="60" y2="780" />
+                <line x1="840" y1="110" x2="840" y2="780" />
+                <line x1="60" y1="780" x2="840" y2="780" />
+                <rect x="200" y="110" width="500" height="258" />
+                <rect x="328" y="110" width="244" height="76" />
+                <path d="M 373.7 368 A 118 118 0 0 0 526.3 368" />
+                <path d="M 60 138 A 28 28 0 0 0 88 110" />
+                <path d="M 812 110 A 28 28 0 0 0 840 138" />
+                <path d="M 345 780 A 105 105 0 0 1 555 780" />
+              </g>
+              <circle cx="450" cy="278" r="5" fill="rgba(255,255,255,0.88)" />
+
+              <!-- Corner Flags -->
+              <g>
+                <circle cx="60" cy="110" r="6" fill="#FBE122" />
+                <circle cx="840" cy="110" r="6" fill="#FBE122" />
+                <polygon points="840,110 864,96 840,86" fill="#DA291C" stroke="#FBE122" stroke-width="1.5" />
+                <polygon points="60,110 36,96 60,86" fill="#DA291C" stroke="#FBE122" stroke-width="1.5" />
+              </g>
+
+              <!-- Goal Net -->
+              <g id="g2-goal-net">
+                <rect x="398" y="54" width="104" height="56" fill="rgba(255,255,255,0.08)" />
+                <rect x="398" y="54" width="104" height="56" fill="url(#g2-net-pat)" />
+                <path d="M 398 110 L 398 54 L 502 54 L 502 110" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3.5" />
+                <line x1="398" y1="110" x2="502" y2="110" stroke="#FFFFFF" stroke-width="6" />
+                <circle cx="398" cy="110" r="6.5" fill="#FFFFFF" />
+                <circle cx="502" cy="110" r="6.5" fill="#FFFFFF" />
+              </g>
+
+              <!-- Highlighted Left Box Corner Ring -->
+              <circle id="g2-corner-zone" cx="192" cy="346" r="46" fill="rgba(251,225,34,0.1)" stroke="rgba(251,225,34,0.45)" stroke-width="2" stroke-dasharray="7 6" opacity="0" />
+
+              <!-- Short Corner Trail -->
+              <path d="M 58 108 L 180 320" fill="none" stroke="#FBE122" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round" mask="url(#g2-pass1-mask)" />
+
+              <!-- Rashford Cut-Inside Dribble Trail -->
+              <path d="M 180 320 Q 254 316 332 276" fill="none" stroke="#FF4A3D" stroke-width="7" stroke-dasharray="10 8" stroke-linecap="round" mask="url(#g2-cut-mask)" />
+
+              <!-- Fizzing Shot to Inside of Near Post -->
+              <path id="g2-shot-glow" d="M 332 276 L 402 112" fill="none" stroke="rgba(251,225,34,0.45)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+              <path id="g2-shot-line" d="M 332 276 L 402 112" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+
+              <!-- Post Ricochet into Net -->
+              <path id="g2-ricochet-line" d="M 402 112 L 468 74" fill="none" stroke="#FBE122" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
+
+              <!-- Forest Defenders & GK -->
+              <g id="g2-def-decoy1">
+                <circle cx="0" cy="0" r="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g2-def-decoy2">
+                <circle cx="0" cy="0" r="20" fill="#E2E8F0" stroke="#1E293B" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g2-def-beat">
+                <circle cx="0" cy="0" r="22" fill="#F1F5F9" stroke="#0F172A" stroke-width="3.5" />
+                <text x="0" y="0" class="p-code" fill="#0F172A">DF</text>
+              </g>
+              <g id="g2-gk">
+                <circle cx="0" cy="0" r="21" fill="#06B6D4" stroke="#ECFEFF" stroke-width="3" />
+                <text x="0" y="0" class="p-code" fill="#083344">GK</text>
+              </g>
+
+              <!-- Decoy MUN Runners -->
+              <g id="g2-mun-decoy1" opacity="0.58">
+                <circle cx="0" cy="0" r="17" fill="#DA291C" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+              <g id="g2-mun-decoy2" opacity="0.58">
+                <circle cx="0" cy="0" r="17" fill="#DA291C" stroke="#FFFFFF" stroke-width="2" />
+              </g>
+
+              <!-- Key MUN Players -->
+              <g id="g2-bruno">
+                <circle cx="0" cy="0" r="30" fill="none" stroke="#FBE122" stroke-width="3" opacity="0" id="g2-bruno-ring" />
+                <circle cx="0" cy="0" r="23" fill="#DA291C" stroke="#FBE122" stroke-width="3.5" />
+                <text x="0" y="0" class="p-code" fill="#FFFFFF">BF</text>
+                <rect x="-22" y="30" width="124" height="24" rx="6" fill="rgba(7,9,14,0.9)" stroke="rgba(251,225,34,0.65)" stroke-width="1.5" />
+                <text x="40" y="42" class="p-tag-text" fill="#FBE122">FERNANDES</text>
+              </g>
+
+              <g id="g2-rashford">
+                <circle cx="0" cy="0" r="36" fill="none" stroke="#FBE122" stroke-width="4" opacity="0" id="g2-mr-ring" />
+                <circle cx="0" cy="0" r="25" fill="#DA291C" stroke="#FBE122" stroke-width="4" />
+                <text x="0" y="0" class="p-code" fill="#FFFFFF">MR</text>
+                <rect x="-56" y="32" width="112" height="24" rx="6" fill="rgba(7,9,14,0.92)" stroke="#FBE122" stroke-width="1.8" />
+                <text x="0" y="44" class="p-tag-text" fill="#FBE122">RASHFORD</text>
+              </g>
+
+              <!-- Inside Near Post Ping FX -->
+              <g id="g2-post-fx" opacity="0">
+                <circle id="g2-post-ring" cx="0" cy="0" r="14" fill="none" stroke="#FBE122" stroke-width="6" />
+                <circle cx="0" cy="0" r="7" fill="#FFFFFF" />
+                <rect x="-92" y="-16" width="76" height="26" rx="6" fill="#FBE122" />
+                <text x="-54" y="-3" class="p-tag-text" fill="#090B10">POST!</text>
+              </g>
+
+              <!-- Goal Net Shockwave -->
+              <g id="g2-goal-fx" opacity="0">
+                <circle id="g2-goal-ring1" cx="0" cy="0" r="22" fill="none" stroke="#FBE122" stroke-width="7" />
+                <circle id="g2-goal-ring2" cx="0" cy="0" r="16" fill="none" stroke="#FF3B2E" stroke-width="5" />
+                <text x="0" y="-42" class="impact-label" fill="#FBE122">GOAL!</text>
+              </g>
+
+              <!-- Ball -->
+              <g id="g2-ball">
+                <circle cx="3" cy="6" r="11" fill="rgba(0,0,0,0.48)" />
+                <circle cx="0" cy="0" r="11" fill="#FFFFFF" stroke="#0A0C12" stroke-width="2.5" />
+                <circle cx="0" cy="0" r="4.5" fill="#FBE122" />
+              </g>
+            </svg>
+          </div>
+          <div class="pitch-legend">
+            <div class="legend-group">
+              <div class="legend-item"><span class="legend-dot" style="background:#DA291C; border:2px solid #FBE122;"></span><span>MAN UTD</span></div>
+              <div class="legend-item"><span class="legend-dot" style="background:#E2E8F0; border:2px solid #334155;"></span><span>N. FOREST</span></div>
+              <div class="legend-item"><span class="legend-dot" style="background:#06B6D4;"></span><span>GK</span></div>
+            </div>
+            <span>51&rsquo; LEFT CORNER</span>
+          </div>
+        </div>
+
+        <div class="goal-banner" id="g2-banner">
+          <div class="goal-banner-row">
+            <div class="goal-banner-left">
+              <div class="goal-banner-kicker">GOAL! &bull; 51&rsquo; &bull; OLD TRAFFORD</div>
+              <div class="goal-banner-name">MARCUS RASHFORD</div>
+            </div>
+            <div class="goal-banner-score">2&ndash;0</div>
+          </div>
+          <div class="goal-banner-note">Short corner from Fernandes &mdash; cuts inside to fizz off the inside of the near post.</div>
+          <div class="goal-stat-pill" id="g2-756-pill">&#9733; FIRST UNITED GOAL IN 756 DAYS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCENE 4: TABLE CLIMB & FT CARD (11.4s - 15.0s) ==================== -->
+    <section id="scene-table" class="clip" data-start="11.4" data-duration="3.6" data-track-index="1" data-track-kind="graphics" data-layout-allow-overlap>
+      <div class="scene-inner" id="table-inner">
+        <div class="table-header-block" id="tbl-header">
+          <div class="table-eyebrow">PREMIER LEAGUE &bull; MW 17 LIVE TABLE</div>
+          <div class="table-headline" data-var-text="table_headline">OUT OF THE <span class="table-headline-accent">DROP ZONE</span></div>
+        </div>
+
+        <div class="table-card" id="tbl-card">
+          <div class="table-cols">
+            <span style="text-align:center;">POS</span>
+            <span>CLUB</span>
+            <span>PTS</span>
+            <span>STATUS</span>
+          </div>
+
+          <div class="table-stage" data-layout-allow-overlap>
+            <div class="relegation-glow"></div>
+            <div class="relegation-line" id="rel-line">
+              <span class="relegation-tag">RELEGATION LINE</span>
+            </div>
+
+            <!-- Fulham -->
+            <div class="tbl-row" id="row-ful">
+              <div class="pos-cell">
+                <span class="pos-num" id="ful-pos-before">17</span>
+                <span class="pos-num pos-num-drop" id="ful-pos-after">18</span>
+              </div>
+              <div class="club-cell">
+                <div class="crest crest-sm crest-ful">F</div>
+                <span class="club-name">Fulham</span>
+              </div>
+              <div class="pts-cell">
+                <span class="pts-val">13</span>
+              </div>
+              <div class="status-cell">
+                <span class="zone-pill zone-safe" id="ful-st-before">SAFE</span>
+                <span class="zone-pill zone-drop" id="ful-st-after">DROP</span>
+              </div>
+            </div>
+
+            <!-- Crystal Palace -->
+            <div class="tbl-row" id="row-cry">
+              <div class="pos-cell">
+                <span class="pos-num pos-num-drop" id="cry-pos-before">18</span>
+                <span class="pos-num pos-num-drop" id="cry-pos-after">19</span>
+              </div>
+              <div class="club-cell">
+                <div class="crest crest-sm crest-cry">CP</div>
+                <span class="club-name">Crystal Palace</span>
+              </div>
+              <div class="pts-cell">
+                <span class="pts-val">13</span>
+              </div>
+              <div class="status-cell">
+                <span class="zone-pill zone-drop">DROP</span>
+              </div>
+            </div>
+
+            <!-- Ipswich Town -->
+            <div class="tbl-row" id="row-ips">
+              <div class="pos-cell">
+                <span class="pos-num pos-num-drop" id="ips-pos-before">19</span>
+                <span class="pos-num pos-num-drop" id="ips-pos-after">20</span>
+              </div>
+              <div class="club-cell">
+                <div class="crest crest-sm crest-ips">IT</div>
+                <span class="club-name">Ipswich Town</span>
+              </div>
+              <div class="pts-cell">
+                <span class="pts-val">13</span>
+              </div>
+              <div class="status-cell">
+                <span class="zone-pill zone-drop">DROP</span>
+              </div>
+            </div>
+
+            <!-- Manchester United -->
+            <div class="tbl-row tbl-row-mun" id="row-mun">
+              <div class="tbl-row-mun-glow" id="mun-row-glow"></div>
+              <div class="pos-cell">
+                <span class="pos-num pos-num-drop" id="mun-pos-before">20</span>
+                <span class="pos-num pos-num-safe" id="mun-pos-after">17</span>
+              </div>
+              <div class="club-cell">
+                <div class="crest crest-sm crest-mun">MU</div>
+                <span class="club-name club-name-mun">Man United</span>
+              </div>
+              <div class="pts-cell">
+                <span class="pts-val" id="mun-pts-before">11</span>
+                <span class="pts-val pts-val-gold" id="mun-pts-after">14</span>
+              </div>
+              <div class="status-cell">
+                <span class="zone-pill zone-drop" id="mun-st-before">20TH</span>
+                <span class="zone-pill zone-up" id="mun-st-after">&#9650; SAFE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="delta-strip" id="delta-strip">
+          <span class="delta-badge">&#9650; +3 PTS</span>
+          <span>LEAPFROGGED FULHAM, CRYSTAL PALACE &amp; IPSWICH TOWN</span>
+        </div>
+
+        <div class="ft-summary" id="ft-summary">
+          <div class="ft-summary-stripe"></div>
+          <div class="ft-summary-body">
+            <div class="ft-top-meta">
+              <span>FULL TIME &bull; OLD TRAFFORD</span>
+              <span style="color: #FBE122;">PREMIER LEAGUE MW 17</span>
+            </div>
+
+            <div class="ft-scoreline">
+              <div class="ft-team">
+                <div class="crest crest-sm crest-mun">MU</div>
+                <div class="ft-team-label">MUN</div>
+              </div>
+              <div class="ft-digits">2&ndash;0</div>
+              <div class="ft-team ft-team-right">
+                <div class="ft-team-label">NFO</div>
+                <div class="crest crest-sm crest-nfo">NF</div>
+              </div>
+            </div>
+
+            <div class="ft-goals-grid">
+              <div class="ft-goal-item">
+                <span class="ft-goal-min">47&rsquo; &bull; 1&ndash;0</span>
+                <span class="ft-goal-name">TIELEMANS</span>
+                <span class="ft-goal-detail">Mount blocked shot, tight angle</span>
+              </div>
+              <div class="ft-goal-item">
+                <span class="ft-goal-min">51&rsquo; &bull; 2&ndash;0</span>
+                <span class="ft-goal-name">RASHFORD</span>
+                <span class="ft-goal-detail">Near post &bull; 756-day wait ends</span>
+              </div>
+            </div>
+
+            <div class="ft-bottom-badges">
+              <div class="ft-pill-cs">&#9733; FIRST CLEAN SHEET OF THE SEASON</div>
+              <div class="ft-pill-pos">17TH &bull; 14 PTS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diagonal Broadcast Transition Wipe -->
+    <div id="wipe-layer" class="clip" data-start="0" data-duration="15" data-track-index="3" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap>
+      <div class="wipe-band wipe-red" id="wipe-red"></div>
+      <div class="wipe-band wipe-gold" id="wipe-gold"></div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Deterministic quadratic Bezier sampler (zero Math.random / zero callbacks)
+      function sampleQuad(p0, p1, p2, steps, extraProps) {
+        const frames = [];
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const u = 1 - t;
+          const x = u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x;
+          const y = u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y;
+          const frame = { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) };
+          if (extraProps) {
+            const extra = extraProps(t);
+            Object.keys(extra).forEach(function (k) {
+              frame[k] = extra[k];
+            });
+          }
+          frames.push(frame);
+        }
+        return frames;
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // ================= INITIAL DETERMINISTIC STATES =================
+      // Scene visibility (strictly on inner wrappers, NEVER on .clip)
+      gsap.set("#hook-inner", { autoAlpha: 1, scale: 1 });
+      gsap.set(["#goal1-inner", "#goal2-inner", "#table-inner"], { autoAlpha: 0 });
+
+      // Chrome progress bar & active chapter ticks
+      gsap.set("#progress-fill", { scaleX: 0 });
+      gsap.set("#wipe-red, #wipe-gold", { x: -1650, opacity: 0 });
+      gsap.set("#ambient-beams", { x: -30 });
+
+      // Scene 1 initial states (frame 0 punchy & legible for thumbnail!)
+      gsap.set("#hero-d0", { y: 0, autoAlpha: 1 });
+      gsap.set(["#hero-d1", "#hero-d2"], { y: 120, autoAlpha: 0 });
+      gsap.set("#hs-line-0", { autoAlpha: 1, y: 0 });
+      gsap.set(["#hs-line-1", "#hs-line-2"], { autoAlpha: 0, y: 26 });
+      gsap.set(["#hook-tease", "#hook-cs"], { autoAlpha: 0, y: 32 });
+      gsap.set("#hook-l1", { y: 0, opacity: 1 });
+      gsap.set("#hook-l2", { y: 26, opacity: 0.2 });
+      gsap.set("#hook-l3-wrap", { scale: 0.88, opacity: 0.92 });
+      gsap.set("#hero-board", { y: 40, opacity: 0.85, scale: 0.96 });
+
+      // Scene 2: Goal 1 players & ball initial positions
+      gsap.set("#g1-bruno", { x: 842, y: 108 });
+      gsap.set("#g1-mount", { x: 526, y: 420 });
+      gsap.set("#g1-tielemans", { x: 654, y: 226 });
+      gsap.set("#g1-ball", { x: 842, y: 108, scale: 1 });
+      gsap.set("#g1-def-block", { x: 452, y: 238 });
+      gsap.set("#g1-def-decoy1", { x: 374, y: 196 });
+      gsap.set("#g1-def-decoy2", { x: 432, y: 170 });
+      gsap.set("#g1-def-decoy3", { x: 536, y: 198 });
+      gsap.set("#g1-gk", { x: 458, y: 124 });
+      gsap.set("#g1-mun-decoy1", { x: 508, y: 184 });
+      gsap.set("#g1-mun-decoy2", { x: 342, y: 212 });
+      gsap.set("#g1-block-fx", { x: 452, y: 252, opacity: 0 });
+      gsap.set("#g1-goal-fx", { x: 432, y: 82, opacity: 0 });
+      gsap.set(["#g1-ph-1", "#g1-ph-2", "#g1-ph-3"], { autoAlpha: 0, y: 16 });
+      gsap.set("#g1-bug-0", { autoAlpha: 1, y: 0 });
+      gsap.set("#g1-bug-1", { autoAlpha: 0, y: 28 });
+      gsap.set("#g1-banner", { autoAlpha: 0, y: 42, scale: 0.96 });
+
+      // Scene 3: Goal 2 players & ball initial positions
+      gsap.set("#g2-bruno", { x: 58, y: 108 });
+      gsap.set("#g2-rashford", { x: 192, y: 348 });
+      gsap.set("#g2-ball", { x: 58, y: 108, scale: 1 });
+      gsap.set("#g2-def-beat", { x: 258, y: 224 });
+      gsap.set("#g2-def-decoy1", { x: 416, y: 178 });
+      gsap.set("#g2-def-decoy2", { x: 518, y: 196 });
+      gsap.set("#g2-gk", { x: 454, y: 124 });
+      gsap.set("#g2-mun-decoy1", { x: 468, y: 212 });
+      gsap.set("#g2-mun-decoy2", { x: 556, y: 226 });
+      gsap.set("#g2-post-fx", { x: 402, y: 112, opacity: 0 });
+      gsap.set("#g2-goal-fx", { x: 468, y: 74, opacity: 0 });
+      gsap.set(["#g2-ph-1", "#g2-ph-2", "#g2-ph-3"], { autoAlpha: 0, y: 16 });
+      gsap.set("#g2-bug-1", { autoAlpha: 1, y: 0 });
+      gsap.set("#g2-bug-2", { autoAlpha: 0, y: 28 });
+      gsap.set("#g2-banner", { autoAlpha: 0, y: 42, scale: 0.96 });
+      gsap.set("#g2-756-pill", { autoAlpha: 0, scale: 0.85, y: 10 });
+
+      // Scene 4: Table rows starting slots (20th MUN -> 17th)
+      gsap.set("#row-ful", { y: 0 });
+      gsap.set("#row-cry", { y: 142 });
+      gsap.set("#row-ips", { y: 258 });
+      gsap.set("#row-mun", { y: 374, scale: 1 });
+
+      gsap.set(["#ful-pos-before", "#cry-pos-before", "#ips-pos-before", "#mun-pos-before", "#ful-st-before", "#mun-st-before", "#mun-pts-before"], { autoAlpha: 1, y: 0 });
+      gsap.set(["#ful-pos-after", "#cry-pos-after", "#ips-pos-after", "#mun-pos-after", "#ful-st-after", "#mun-st-after", "#mun-pts-after"], { autoAlpha: 0, y: 20 });
+      gsap.set("#delta-strip", { autoAlpha: 0, y: 24 });
+      gsap.set("#ft-summary", { autoAlpha: 0, y: 44, scale: 0.97 });
+
+      // ================= GLOBAL PROGRESS & AMBIENT DRIFT (0 -> 15.0s) =================
+      tl.to("#progress-fill", { scaleX: 1, duration: 15.0, ease: "none" }, 0);
+      tl.to("#ambient-beams", { x: 45, duration: 15.0, ease: "sine.inOut" }, 0);
+
+      // Subtle deterministic live dot pulse cycles (finite repeats, never -1)
+      tl.to("#live-dot", { opacity: 0.35, duration: 0.65, repeat: 21, yoyo: true, ease: "sine.inOut" }, 0);
+
+      // Active chapter indicator highlights
+      tl.set("#pl-hook", { color: "#FBE122" }, 0);
+      tl.set("#pl-hook", { color: "rgba(255,255,255,0.48)" }, 3.2);
+      tl.set("#pl-g1", { color: "#FBE122" }, 3.2);
+      tl.set("#pl-g1", { color: "rgba(255,255,255,0.48)" }, 7.4);
+      tl.set("#pl-g2", { color: "#FBE122" }, 7.4);
+      tl.set("#pl-g2", { color: "rgba(255,255,255,0.48)" }, 11.4);
+      tl.set("#pl-tbl", { color: "#FBE122" }, 11.4);
+      tl.set("#pl-ft", { color: "#FBE122" }, 13.4);
+
+      // Reusable diagonal broadcast shutter wipe helper
+      function addWipe(centerTime) {
+        const start = centerTime - 0.24;
+        tl.set(["#wipe-red", "#wipe-gold"], { x: -1760, opacity: 1 }, start);
+        tl.to("#wipe-gold", { x: 1760, duration: 0.44, ease: "power3.inOut" }, start);
+        tl.to("#wipe-red", { x: 1760, duration: 0.48, ease: "power3.inOut" }, start + 0.04);
+        tl.set(["#wipe-red", "#wipe-gold"], { opacity: 0 }, start + 0.54);
+      }
+
+      // ================= SCENE 1: HOOK (0.0s - 3.2s) =================
+      tl.fromTo("#hook-eyebrow", { y: -18, opacity: 0.35 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 0);
+      tl.to("#hook-l2", { y: 0, opacity: 1, duration: 0.32, ease: "expo.out" }, 0.05);
+      tl.to("#hook-l3-wrap", { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.7)" }, 0.12);
+      tl.to("#hero-board", { y: 0, opacity: 1, scale: 1, duration: 0.48, ease: "expo.out" }, 0.14);
+
+      // Score flip 0 -> 1 (47' Tielemans)
+      tl.to("#hero-d0", { y: -130, autoAlpha: 0, duration: 0.18, ease: "power2.in" }, 0.82);
+      tl.fromTo("#hero-d1", { y: 120, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.24, ease: "back.out(1.8)" }, 0.88);
+      tl.fromTo("#hero-mun-flash", { opacity: 0 }, { opacity: 0.9, duration: 0.09, ease: "power1.out" }, 0.88);
+      tl.to("#hero-mun-flash", { opacity: 0, duration: 0.28, ease: "power2.out" }, 0.97);
+      tl.to("#hero-mun-slot", { scale: 1.07, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 0.88);
+      tl.to("#hs-line-0", { autoAlpha: 0, y: -22, duration: 0.16, ease: "power2.in" }, 0.84);
+      tl.to("#hs-line-1", { autoAlpha: 1, y: 0, duration: 0.22, ease: "power3.out" }, 0.92);
+
+      // Score flip 1 -> 2 (51' Rashford)
+      tl.to("#hero-d1", { y: -130, autoAlpha: 0, duration: 0.18, ease: "power2.in" }, 1.46);
+      tl.fromTo("#hero-d2", { y: 120, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.24, ease: "back.out(2.0)" }, 1.52);
+      tl.fromTo("#hero-mun-flash", { opacity: 0 }, { opacity: 1, duration: 0.09, ease: "power1.out" }, 1.52);
+      tl.to("#hero-mun-flash", { opacity: 0, duration: 0.34, ease: "power2.out" }, 1.61);
+      tl.to("#hero-mun-slot", { scale: 1.1, duration: 0.14, yoyo: true, repeat: 1, ease: "power2.out" }, 1.52);
+      tl.to("#hs-line-1", { autoAlpha: 0, y: -22, duration: 0.16, ease: "power2.in" }, 1.48);
+      tl.to("#hs-line-2", { autoAlpha: 1, y: 0, duration: 0.22, ease: "power3.out" }, 1.56);
+
+      // Standings tease & clean sheet ribbon
+      tl.to("#hook-tease", { autoAlpha: 1, y: 0, duration: 0.42, ease: "expo.out" }, 1.84);
+      tl.to("#hook-cs", { autoAlpha: 1, y: 0, duration: 0.38, ease: "back.out(1.6)" }, 2.08);
+
+      // Subtle living push-in before wipe
+      tl.to("#hook-inner", { scale: 1.03, duration: 1.1, ease: "sine.inOut" }, 1.9);
+      addWipe(3.2);
+      tl.set("#hook-inner", { autoAlpha: 0 }, 3.19);
+
+      // ================= SCENE 2: GOAL 1 (3.2s - 7.4s) =================
+      tl.set("#goal1-inner", { autoAlpha: 1 }, 3.2);
+      tl.fromTo("#g1-header", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 3.24);
+      tl.fromTo("#g1-pitch-card", { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.36, ease: "power3.out" }, 3.26);
+      tl.to("#g1-ph-1", { autoAlpha: 1, y: 0, duration: 0.26, ease: "power2.out" }, 3.36);
+
+      // Bruno corner pulse + curved corner pass to Mount (3.58s -> 4.34s)
+      tl.fromTo("#g1-bruno-ring", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.25, duration: 0.3, ease: "power2.out" }, 3.52);
+      tl.to("#g1-bruno-ring", { opacity: 0, duration: 0.25 }, 3.82);
+
+      const g1CornerFrames = sampleQuad(
+        { x: 842, y: 108 },
+        { x: 690, y: 295 },
+        { x: 468, y: 368 },
+        12,
+        function (t) {
+          // Aerial arc height scale during delivery
+          const lift = 1 + 0.36 * Math.sin(t * Math.PI);
+          return { scale: Number(lift.toFixed(2)) };
+        }
+      );
+
+      tl.to("#g1-pass1-draw", { strokeDashoffset: 0, duration: 0.76, ease: "none" }, 3.58);
+      tl.to("#g1-ball", { keyframes: g1CornerFrames, duration: 0.76, ease: "none" }, 3.58);
+
+      // Mount times run to edge of box
+      tl.to("#g1-mount-run-draw", { strokeDashoffset: 0, duration: 0.56, ease: "power2.out" }, 3.66);
+      tl.to("#g1-mount", { x: 468, y: 368, duration: 0.6, ease: "power2.out" }, 3.66);
+
+      // Phase 2: Mount rips shot -> blocked at (452, 252)
+      tl.to("#g1-ph-1", { autoAlpha: 0, y: -14, duration: 0.16 }, 4.28);
+      tl.to("#g1-ph-2", { autoAlpha: 1, y: 0, duration: 0.22 }, 4.36);
+      tl.fromTo("#g1-mount-ring", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1.22, duration: 0.18 }, 4.34);
+      tl.to("#g1-mount-ring", { opacity: 0, duration: 0.2 }, 4.52);
+
+      tl.to("#g1-shot1-line", { strokeDashoffset: 0, duration: 0.34, ease: "power2.in" }, 4.42);
+      tl.to("#g1-ball", { x: 452, y: 252, scale: 1, duration: 0.34, ease: "power2.in" }, 4.42);
+      tl.to("#g1-def-block", { y: 252, duration: 0.3, ease: "power2.out" }, 4.44);
+
+      // Block impact FX + slight pitch punch
+      tl.to("#g1-block-fx", { opacity: 1, duration: 0.06 }, 4.76);
+      tl.fromTo("#g1-block-ring", { scale: 0.6 }, { scale: 2.3, duration: 0.36, ease: "power2.out" }, 4.76);
+      tl.to("#g1-block-fx", { opacity: 0, duration: 0.22 }, 5.12);
+      tl.to("#g1-def-block", { y: 242, duration: 0.14, ease: "power2.out" }, 4.76);
+      tl.to("#g1-pitch-card", { x: -6, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, 4.76);
+      tl.set("#g1-pitch-card", { x: 0 }, 4.98);
+
+      // Phase 3: Rebound falls loose for Tielemans tight angle
+      tl.to("#g1-ph-2", { autoAlpha: 0, y: -14, duration: 0.16 }, 4.84);
+      tl.to("#g1-ph-3", { autoAlpha: 1, y: 0, duration: 0.22 }, 4.92);
+
+      tl.to("#g1-reb-draw", { strokeDashoffset: 0, duration: 0.44, ease: "power2.out" }, 4.84);
+      tl.to("#g1-ball", { x: 584, y: 160, duration: 0.44, ease: "power2.out" }, 4.84);
+      tl.to("#g1-yt-run-draw", { strokeDashoffset: 0, duration: 0.48, ease: "power2.out" }, 4.80);
+      tl.to("#g1-tielemans", { x: 592, y: 162, duration: 0.5, ease: "power2.out" }, 4.80);
+      tl.to("#g1-angle-cone", { opacity: 1, duration: 0.25 }, 5.18);
+      tl.to("#g1-gk", { x: 438, y: 120, duration: 0.42, ease: "power2.out" }, 5.20);
+      tl.to("#g1-def-decoy3", { x: 518, y: 194, duration: 0.4, ease: "power2.out" }, 5.15);
+
+      // Tielemans slams home from tight angle (5.38 -> 5.70)
+      tl.fromTo("#g1-yt-ring", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.32, duration: 0.22 }, 5.34);
+      tl.to("#g1-yt-ring", { opacity: 0, duration: 0.26 }, 5.56);
+      tl.to("#g1-shot2-glow", { strokeDashoffset: 0, duration: 0.30, ease: "power3.in" }, 5.40);
+      tl.to("#g1-shot2-line", { strokeDashoffset: 0, duration: 0.30, ease: "power3.in" }, 5.40);
+      tl.to("#g1-ball", { x: 432, y: 82, duration: 0.30, ease: "power3.in" }, 5.40);
+
+      // Goal impact burst & scoreboard flip 0-0 -> 1-0
+      tl.to("#g1-goal-fx", { opacity: 1, duration: 0.06 }, 5.70);
+      tl.fromTo("#g1-goal-ring1", { scale: 0.5 }, { scale: 2.8, duration: 0.52, ease: "power2.out" }, 5.70);
+      tl.fromTo("#g1-goal-ring2", { scale: 0.4 }, { scale: 2.2, duration: 0.44, ease: "power2.out" }, 5.74);
+      tl.to("#g1-net-flash-rect", { opacity: 1, duration: 0.14 }, 5.70);
+      tl.to("#g1-net-flash-rect", { opacity: 0.22, duration: 0.55 }, 5.84);
+      tl.to("#g1-goal-net", { scaleY: 1.06, transformOrigin: "50% 100%", duration: 0.1, yoyo: true, repeat: 1 }, 5.70);
+
+      tl.to("#g1-bug-0", { autoAlpha: 0, y: -26, duration: 0.16, ease: "power2.in" }, 5.72);
+      tl.to("#g1-bug-1", { autoAlpha: 1, y: 0, duration: 0.24, ease: "back.out(1.8)" }, 5.78);
+      tl.to("#g1-banner", { autoAlpha: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.4)" }, 5.76);
+
+      addWipe(7.4);
+      tl.set("#goal1-inner", { autoAlpha: 0 }, 7.39);
+
+      // ================= SCENE 3: GOAL 2 (7.4s - 11.4s) =================
+      tl.set("#goal2-inner", { autoAlpha: 1 }, 7.4);
+      tl.fromTo("#g2-header", { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" }, 7.44);
+      tl.fromTo("#g2-pitch-card", { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.36, ease: "power3.out" }, 7.46);
+      tl.to("#g2-ph-1", { autoAlpha: 1, y: 0, duration: 0.26, ease: "power2.out" }, 7.56);
+      tl.to("#g2-corner-zone", { opacity: 1, duration: 0.28 }, 7.66);
+
+      // Short corner Fernandes -> Rashford left corner of box (7.78 -> 8.32)
+      tl.fromTo("#g2-bruno-ring", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.25, duration: 0.26 }, 7.72);
+      tl.to("#g2-bruno-ring", { opacity: 0, duration: 0.2 }, 7.98);
+      tl.to("#g2-pass1-draw", { strokeDashoffset: 0, duration: 0.54, ease: "power2.out" }, 7.78);
+      tl.to("#g2-ball", { x: 180, y: 320, duration: 0.54, ease: "power2.out" }, 7.78);
+      tl.to("#g2-rashford", { x: 180, y: 320, duration: 0.44, ease: "power2.out" }, 7.86);
+
+      // Phase 2: Rashford cuts inside (8.36 -> 9.02)
+      tl.to("#g2-ph-1", { autoAlpha: 0, y: -14, duration: 0.16 }, 8.30);
+      tl.to("#g2-ph-2", { autoAlpha: 1, y: 0, duration: 0.22 }, 8.38);
+
+      const g2CutFrames = sampleQuad(
+        { x: 180, y: 320 },
+        { x: 254, y: 316 },
+        { x: 332, y: 276 },
+        10
+      );
+      const g2BallCutFrames = sampleQuad(
+        { x: 192, y: 312 },
+        { x: 264, y: 306 },
+        { x: 338, y: 268 },
+        10
+      );
+
+      tl.to("#g2-cut-draw", { strokeDashoffset: 0, duration: 0.64, ease: "power2.inOut" }, 8.38);
+      tl.to("#g2-rashford", { keyframes: g2CutFrames, duration: 0.64, ease: "power2.inOut" }, 8.38);
+      tl.to("#g2-ball", { keyframes: g2BallCutFrames, duration: 0.64, ease: "power2.inOut" }, 8.38);
+      // Defender slightly beaten wide/late
+      tl.to("#g2-def-beat", { x: 270, y: 240, duration: 0.55, ease: "power2.out" }, 8.46);
+
+      // Phase 3: Fizzed strike off inside of near post (9.06 -> 9.42)
+      tl.to("#g2-ph-2", { autoAlpha: 0, y: -14, duration: 0.14 }, 8.98);
+      tl.to("#g2-ph-3", { autoAlpha: 1, y: 0, duration: 0.22 }, 9.06);
+      tl.fromTo("#g2-mr-ring", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.32, duration: 0.2 }, 9.04);
+      tl.to("#g2-mr-ring", { opacity: 0, duration: 0.24 }, 9.24);
+
+      tl.to("#g2-shot-glow", { strokeDashoffset: 0, duration: 0.32, ease: "power3.in" }, 9.10);
+      tl.to("#g2-shot-line", { strokeDashoffset: 0, duration: 0.32, ease: "power3.in" }, 9.10);
+      tl.to("#g2-ball", { x: 402, y: 112, duration: 0.32, ease: "power3.in" }, 9.10);
+      tl.to("#g2-gk", { x: 432, y: 128, duration: 0.36, ease: "power2.out" }, 9.16);
+
+      // Inside near post CLANG! FX (9.42)
+      tl.to("#g2-post-fx", { opacity: 1, duration: 0.05 }, 9.42);
+      tl.fromTo("#g2-post-ring", { scale: 0.5 }, { scale: 2.5, duration: 0.38, ease: "power2.out" }, 9.42);
+      tl.to("#g2-pitch-card", { x: 7, duration: 0.045, yoyo: true, repeat: 3, ease: "none" }, 9.42);
+      tl.set("#g2-pitch-card", { x: 0 }, 9.62);
+
+      // Sharp ricochet into back of net (9.44 -> 9.64)
+      tl.to("#g2-ricochet-line", { strokeDashoffset: 0, duration: 0.20, ease: "power2.out" }, 9.44);
+      tl.to("#g2-ball", { x: 468, y: 74, duration: 0.20, ease: "power2.out" }, 9.44);
+
+      // Goal 2 impact burst & scoreboard flip 1-0 -> 2-0
+      tl.to("#g2-goal-fx", { opacity: 1, duration: 0.06 }, 9.64);
+      tl.fromTo("#g2-goal-ring1", { scale: 0.5 }, { scale: 2.8, duration: 0.52, ease: "power2.out" }, 9.64);
+      tl.fromTo("#g2-goal-ring2", { scale: 0.4 }, { scale: 2.2, duration: 0.44, ease: "power2.out" }, 9.68);
+      tl.to("#g2-net-flash-rect", { opacity: 1, duration: 0.14 }, 9.64);
+      tl.to("#g2-net-flash-rect", { opacity: 0.22, duration: 0.5 }, 9.78);
+      tl.to("#g2-goal-net", { scaleY: 1.06, transformOrigin: "50% 100%", duration: 0.1, yoyo: true, repeat: 1 }, 9.64);
+
+      tl.to("#g2-bug-1", { autoAlpha: 0, y: -26, duration: 0.16, ease: "power2.in" }, 9.66);
+      tl.to("#g2-bug-2", { autoAlpha: 1, y: 0, duration: 0.24, ease: "back.out(1.8)" }, 9.72);
+      tl.to("#g2-banner", { autoAlpha: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.4)" }, 9.70);
+      tl.to("#g2-756-pill", { autoAlpha: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(1.9)" }, 9.92);
+
+      addWipe(11.4);
+      tl.set("#goal2-inner", { autoAlpha: 0 }, 11.39);
+
+      // ================= SCENE 4: TABLE CLIMB & FT SUMMARY (11.4s - 15.0s) =================
+      tl.set("#table-inner", { autoAlpha: 1 }, 11.4);
+      tl.fromTo("#tbl-header", { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, ease: "power3.out" }, 11.44);
+      tl.fromTo("#tbl-card", { y: 34, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.40, ease: "expo.out" }, 11.48);
+
+      // Climb starts at 12.10s: MUN shoots 20th -> 17th past the red dashed line!
+      tl.to("#row-mun", { scale: 1.035, duration: 0.18, ease: "power2.out" }, 12.04);
+      tl.to("#row-mun", { y: 0, duration: 0.72, ease: "expo.inOut" }, 12.12);
+      tl.to("#row-ful", { y: 142, duration: 0.66, ease: "power3.inOut" }, 12.18);
+      tl.to("#row-cry", { y: 258, duration: 0.66, ease: "power3.inOut" }, 12.20);
+      tl.to("#row-ips", { y: 374, duration: 0.66, ease: "power3.inOut" }, 12.22);
+
+      // Cross relegation line spark & position/points flip at midpoint (~12.48s)
+      tl.to("#mun-row-glow", { opacity: 1, duration: 0.18 }, 12.46);
+      tl.to("#mun-row-glow", { opacity: 0.25, duration: 0.55 }, 12.68);
+      tl.to("#rel-line", { scaleX: 1.02, duration: 0.12, yoyo: true, repeat: 1 }, 12.48);
+
+      // Deterministic swaps for POS, PTS, and STATUS
+      tl.to("#mun-pos-before", { autoAlpha: 0, y: -22, duration: 0.12 }, 12.48);
+      tl.to("#mun-pos-after", { autoAlpha: 1, y: 0, duration: 0.2, ease: "back.out(1.8)" }, 12.54);
+      tl.to("#mun-pts-before", { autoAlpha: 0, y: -22, duration: 0.12 }, 12.48);
+      tl.to("#mun-pts-after", { autoAlpha: 1, y: 0, duration: 0.2, ease: "back.out(1.8)" }, 12.54);
+      tl.to("#mun-st-before", { autoAlpha: 0, y: -16, duration: 0.12 }, 12.48);
+      tl.to("#mun-st-after", { autoAlpha: 1, y: 0, duration: 0.22, ease: "back.out(1.8)" }, 12.54);
+
+      tl.to("#ful-pos-before", { autoAlpha: 0, y: 18, duration: 0.12 }, 12.50);
+      tl.to("#ful-pos-after", { autoAlpha: 1, y: 0, duration: 0.18 }, 12.56);
+      tl.to("#ful-st-before", { autoAlpha: 0, duration: 0.12 }, 12.50);
+      tl.to("#ful-st-after", { autoAlpha: 1, duration: 0.18 }, 12.56);
+
+      tl.to("#cry-pos-before", { autoAlpha: 0, y: 18, duration: 0.12 }, 12.52);
+      tl.to("#cry-pos-after", { autoAlpha: 1, y: 0, duration: 0.18 }, 12.58);
+
+      tl.to("#ips-pos-before", { autoAlpha: 0, y: 18, duration: 0.12 }, 12.54);
+      tl.to("#ips-pos-after", { autoAlpha: 1, y: 0, duration: 0.18 }, 12.60);
+
+      // Land MUN settled cleanly at 17th
+      tl.to("#row-mun", { scale: 1, duration: 0.22, ease: "power2.out" }, 12.84);
+
+      // Reveal Delta Strip & Full-Time Summary Card (holds steady 13.75s -> 15.00s)
+      tl.to("#delta-strip", { autoAlpha: 1, y: 0, duration: 0.34, ease: "power3.out" }, 12.96);
+      tl.to("#ft-summary", { autoAlpha: 1, y: 0, scale: 1, duration: 0.46, ease: "expo.out" }, 13.18);
+
+      // Anchor exact 15.0s timeline end
+      tl.set({}, {}, 15.0);
+
+      // Register paused HyperFrames timeline after all tweens
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    })();
+  </script>
+</body>
+</html>
+
